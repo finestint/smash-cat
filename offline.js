@@ -1,7 +1,7 @@
 const base=self.registration.scope
 const prefix='smashcat:'+base+':'
-const version=prefix+'9b4fb8f72711f6d8'
-const digest={"app.webmanifest":"sha256-IkgFE1GtUkc+lUgf4VC6XeydE+C1Gd64uVJg4DriY+8=","index.html":"sha256-DauVIll31ITzzKcU/uiX+LBt6Ig42lfLWp62AngGCRI=","cat-180.png":"sha256-Z/Bt8K7upQxkHPpu+2TQGibMah88nJ0mEEiOs04+YPM=","cat-192.png":"sha256-16J7pBdkrI9diFbebFj+iRgUjuIeyLkQAytx9UGAx2s=","cat-512.png":"sha256-DOlsdl+9uJmHofJ1qoS0Tn28ur1Xk8rojRohIR1cr8Y="}
+const version=prefix+'2d2d21ed53fbfe63'
+const digest={"app.webmanifest":"sha256-IkgFE1GtUkc+lUgf4VC6XeydE+C1Gd64uVJg4DriY+8=","index.html":"sha256-bQ16OWrx49L2x2tL/KRmkIflU0zmnpmtvztOQ1W4tQ4=","cat-180.png":"sha256-Z/Bt8K7upQxkHPpu+2TQGibMah88nJ0mEEiOs04+YPM=","cat-192.png":"sha256-16J7pBdkrI9diFbebFj+iRgUjuIeyLkQAytx9UGAx2s=","cat-512.png":"sha256-DOlsdl+9uJmHofJ1qoS0Tn28ur1Xk8rojRohIR1cr8Y="}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  const requests=Object.entries(digest).map(([file,integrity])=>new Request(new URL(file,base),{cache:'reload',integrity}))
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return
  const url=new URL(e.request.url)
  if(url.origin!==self.location.origin)return
- if(url.search==='?v=59')url.search=''
+ if(url.search==='?v=59Team')url.search=''
  const name=url.href===base?'index.html':Object.keys(digest).find(file=>new URL(file,base).href===url.href)
  if(!name)return
  e.respondWith(caches.open(version).then(cache=>cache.match(new URL(name,base).href)).then(hit=>hit||fetch(e.request)))
