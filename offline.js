@@ -1,17 +1,23 @@
-const prefix='smashcat:'+self.registration.scope+':'
-const version=prefix+'fa97772847c1'
-const files=['index.html','app.webmanifest','cat-192.png','cat-512.png','cat-180.png']
-self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files))))
+const base=self.registration.scope
+const prefix='smashcat:'+base+':'
+const version=prefix+'e7a5c9d6f308cabe'
+const digest={"app.webmanifest":"sha256-IkgFE1GtUkc+lUgf4VC6XeydE+C1Gd64uVJg4DriY+8=","index.html":"sha256-f5drMjEMpCM4LCA1NTSAa+bDllyREIQLdmC78Kj6j9s=","cat-180.png":"sha256-Z/Bt8K7upQxkHPpu+2TQGibMah88nJ0mEEiOs04+YPM=","cat-192.png":"sha256-16J7pBdkrI9diFbebFj+iRgUjuIeyLkQAytx9UGAx2s=","cat-512.png":"sha256-DOlsdl+9uJmHofJ1qoS0Tn28ur1Xk8rojRohIR1cr8Y="}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(version)
+ const requests=Object.entries(digest).map(([file,integrity])=>new Request(new URL(file,base),{cache:'reload',integrity}))
+ await cache.addAll(requests)
+ await self.skipWaiting()
+})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==version)await caches.delete(key)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return
- const base=self.registration.scope
  const url=new URL(e.request.url)
  if(url.origin!==self.location.origin)return
- const name=url.href===base?'index.html':files.find(file=>new URL(file,base).href===url.href)
+ if(url.search==='?v=52')url.search=''
+ const name=url.href===base?'index.html':Object.keys(digest).find(file=>new URL(file,base).href===url.href)
  if(!name)return
- e.respondWith(caches.open(version).then(c=>c.match(new URL(name,base).href)).then(hit=>hit||fetch(e.request)))
+ e.respondWith(caches.open(version).then(cache=>cache.match(new URL(name,base).href)).then(hit=>hit||fetch(e.request)))
 })
